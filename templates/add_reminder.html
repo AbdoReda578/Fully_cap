@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ 'Edit Reminder' if is_edit else 'Add Reminder' }} - MedReminder</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Modern Navigation */
+    nav {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo i {
+      color: #4facfe;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Main Container */
+    .container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      min-height: calc(100vh - 80px);
+    }
+
+    /* Modern Card Design */
+    .add-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #333;
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .card-header h2 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-header p {
+      color: #666;
+      font-size: 1rem;
+    }
+
+    /* Scanner Section */
+    .scanner-section {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      text-align: center;
+      color: white;
+    }
+
+    .scanner-section h3 {
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    #reader {
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 1rem 0;
+    }
+
+    /* Form Styling */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #fff;
+      color: #333;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #4facfe;
+      box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      padding: 1rem 2rem;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .submit-btn:active {
+      transform: translateY(-1px);
+    }
+
+    /* Flash Messages */
+    .flash-messages {
+        margin-bottom: 2rem;
+        width: 100%;
+        max-width: 600px;
+    }
+
+    .flash-message {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        font-weight: 600;
+        position: relative;
+        animation: slideDown 0.3s ease;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .flash-success {
+        border-left: 4px solid #22c55e;
+        color: #059669;
+    }
+
+    .flash-danger {
+        border-left: 4px solid #ef4444;
+        color: #dc2626;
+    }
+
+    .flash-warning {
+        border-left: 4px solid #f59e0b;
+        color: #d97706;
+    }
+
+    .flash-info {
+        border-left: 4px solid #3b82f6;
+        color: #2563eb;
+    }
+
+    .flash-close {
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        padding: 0.2rem;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        margin-left: auto;
+        opacity: 0.7;
+    }
+
+    .flash-close:hover {
+        background: rgba(0, 0, 0, 0.1);
+        transform: scale(1.1);
+        opacity: 1;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .add-card {
+        padding: 1.5rem;
+        margin: 1rem;
+      }
+
+      .nav-links {
+        gap: 1rem;
+      }
+
+      .nav-links a {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+      }
+
+      .logo {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* Success/Error Messages */
+    .alert {
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #059669;
+    }
+
+    .alert-error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #dc2626;
+    }
+
+    /* Family Member Selection Styles */
+    .family-member-checkboxes {
+      display: grid;
+      gap: 0.8rem;
+      margin-top: 0.5rem;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      padding: 0.8rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      background: rgba(79, 172, 254, 0.05);
+      border: 1px solid rgba(79, 172, 254, 0.1);
+    }
+
+    .checkbox-label:hover {
+      background: rgba(79, 172, 254, 0.1);
+      transform: translateX(5px);
+    }
+
+    .checkbox-label input[type="checkbox"] {
+      display: none;
+    }
+
+    .checkbox-custom {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #4facfe;
+      border-radius: 4px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .checkbox-label input[type="checkbox"]:checked + .checkbox-custom {
+      background: #4facfe;
+      border-color: #4facfe;
+    }
+
+    .checkbox-label input[type="checkbox"]:checked + .checkbox-custom::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .member-email {
+      font-weight: 500;
+      color: #333;
+    }
+
+    #single_family_select select {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #fff;
+      color: #333;
+      margin-top: 0.5rem;
+    }
+  </style>
+</head>
+<body class="logged-in">
+  <nav>
+    <div class="logo">
+      <i class="fas fa-pills"></i>
+      MedReminder
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}">
+        <i class="fas fa-tachometer-alt"></i>
+        Dashboard
+      </a>
+      <a href="{{ url_for('add_reminder') }}">
+        <i class="fas fa-plus-circle"></i>
+        Add Reminder
+      </a>
+      <a href="{{ url_for('logout_web') }}">
+        <i class="fas fa-sign-out-alt"></i>
+        Logout
+      </a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+              <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'times-circle' }}"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="add-card">
+      <div class="card-header">
+        <h2><i class="fas fa-bell"></i> {{ 'Edit Reminder' if is_edit else 'Add New Reminder' }}</h2>
+        <p>{{ 'Update medication details and recipients' if is_edit else 'Scan a barcode or manually enter medication details' }}</p>
+      </div>
+
+      <!-- Scanner Section -->
+      <div class="scanner-section">
+        <h3>
+          <i class="fas fa-qrcode"></i>
+          Barcode Scanner
+        </h3>
+        <p>Point your camera at a medication barcode to auto-fill the form</p>
+        <div id="reader"></div>
+      </div>
+
+      <!-- Alert Messages -->
+      <div id="alert-container"></div>
+
+      <form method="POST" action="{{ form_action if form_action else url_for('add_reminder') }}">
+        <div class="form-group">
+          <label for="email">
+            <i class="fas fa-envelope"></i>
+            Your Email
+          </label>
+          <input type="email" name="email" id="email" value="{{ email }}" readonly>
+        </div>
+
+        <div class="form-group">
+          <label for="medName">
+            <i class="fas fa-pills"></i>
+            Medication Name
+          </label>
+          <input type="text" name="medName" id="medName" value="{{ medName }}" required placeholder="Enter medication name">
+        </div>
+
+        <div class="form-group">
+          <label for="dose">
+            <i class="fas fa-prescription-bottle"></i>
+            Dosage
+          </label>
+          <input type="text" name="dose" id="dose" value="{{ dose }}" required placeholder="e.g., 1 pill, 500mg">
+        </div>
+
+        <div class="form-group">
+          <label for="time">
+            <i class="fas fa-clock"></i>
+            Reminder Time
+          </label>
+          <input type="time" name="time" id="time" value="{{ time_val }}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="notification_type">
+            <i class="fas fa-bell"></i>
+            Notification Recipients
+          </label>
+          <select name="notification_type" id="notification_type" onchange="toggleFamilySelection()">
+            <option value="self" {% if selected_notification_type == 'self' %}selected{% endif %}>Only for me</option>
+            <option value="family_single" {% if selected_notification_type == 'family_single' %}selected{% endif %}>Select one family member</option>
+            <option value="family_multiple" {% if selected_notification_type == 'family_multiple' %}selected{% endif %}>Select multiple family members</option>
+            <option value="family_all" {% if selected_notification_type == 'family_all' %}selected{% endif %}>All family members</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="family_selection" style="display: none;">
+          <label for="family_members">
+            <i class="fas fa-users"></i>
+            Select Family Members
+          </label>
+          <div class="family-member-checkboxes">
+            {% for member in family_members %}
+              <label class="checkbox-label">
+                <input type="checkbox" name="selected_family_members" value="{{ member }}" class="family-checkbox" {% if member in selected_family_members %}checked{% endif %}>
+                <span class="checkbox-custom"></span>
+                <span class="member-email">{{ member }}</span>
+              </label>
+            {% endfor %}
+          </div>
+
+          <div id="single_family_select" style="display: none;">
+            <select name="single_family_member" id="single_family_member">
+              <option value="">Choose a family member</option>
+              {% for member in family_members %}
+                <option value="{{ member }}" {% if selected_single_family_member == member %}selected{% endif %}>{{ member }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email_notifications">
+            <i class="fas fa-envelope"></i>
+            Email Notifications
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" name="email_notifications" id="email_notifications" {% if email_notifications_enabled %}checked{% endif %}>
+            <span class="checkbox-custom"></span>
+            <span>Send email notifications to selected recipients</span>
+          </label>
+        </div>
+
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-{{ 'save' if is_edit else 'plus' }}"></i>
+          {{ 'Save Changes' if is_edit else 'Create Reminder' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Modern alert system
+    function showAlert(message, type = 'success') {
+      const alertContainer = document.getElementById('alert-container');
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type}`;
+
+      const icon = type === 'success' ? 'fas fa-check-circle' : 'fas fa-exclamation-triangle';
+      alertDiv.innerHTML = `
+        <i class="${icon}"></i>
+        <span>${message}</span>
+      `;
+
+      alertContainer.innerHTML = '';
+      alertContainer.appendChild(alertDiv);
+
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        alertDiv.style.opacity = '0';
+        setTimeout(() => alertDiv.remove(), 300);
+      }, 5000);
+    }
+
+    function onScanSuccess(decodedText, decodedResult) {
+      // Show scanning feedback
+      showAlert('Scanning barcode...', 'success');
+
+      // Call the API to get medication information
+      fetch(`/api/barcode/${decodedText}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.error) {
+            showAlert(`Unknown barcode: ${decodedText}. Please enter medication details manually.`, 'error');
+          } else {
+            // Fill the form with the medication data
+            document.getElementById("medName").value = data.med_name || "";
+            document.getElementById("dose").value = data.dose || "";
+            document.getElementById("time").value = data.time || "";
+
+            // Show success message with animation
+            showAlert(`✅ Found: ${data.med_name} - ${data.dose} at ${data.time}`, 'success');
+
+            // Add subtle animation to filled fields
+            ['medName', 'dose', 'time'].forEach(id => {
+              const field = document.getElementById(id);
+              field.style.transform = 'scale(1.05)';
+              field.style.borderColor = '#4facfe';
+              setTimeout(() => {
+                field.style.transform = 'scale(1)';
+                field.style.borderColor = '#e1e5e9';
+              }, 500);
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error fetching barcode data:', error);
+          showAlert(`Error looking up barcode: ${decodedText}. Please try again.`, 'error');
+        });
+
+      html5QrcodeScanner.clear();
+    }
+
+    // Initialize scanner with modern settings
+    const html5QrcodeScanner = new Html5QrcodeScanner(
+      "reader", {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1.0
+      }
+    );
+    html5QrcodeScanner.render(onScanSuccess);
+
+    // Family member selection toggle
+    function toggleFamilySelection() {
+      const notificationType = document.getElementById('notification_type').value;
+      const familySelection = document.getElementById('family_selection');
+      const singleSelect = document.getElementById('single_family_select');
+      const checkboxes = document.querySelector('.family-member-checkboxes');
+
+      if (notificationType === 'self') {
+        familySelection.style.display = 'none';
+      } else if (notificationType === 'family_single') {
+        familySelection.style.display = 'block';
+        singleSelect.style.display = 'block';
+        checkboxes.style.display = 'none';
+      } else if (notificationType === 'family_multiple') {
+        familySelection.style.display = 'block';
+        singleSelect.style.display = 'none';
+        checkboxes.style.display = 'grid';
+      } else if (notificationType === 'family_all') {
+        familySelection.style.display = 'block';
+        singleSelect.style.display = 'none';
+        checkboxes.style.display = 'none';
+
+        // Check all checkboxes
+        const allCheckboxes = document.querySelectorAll('.family-checkbox');
+        allCheckboxes.forEach(checkbox => checkbox.checked = true);
+      }
+    }
+
+    // Add form validation and smooth interactions
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form');
+      const submitBtn = document.querySelector('.submit-btn');
+
+      form.addEventListener('submit', function(e) {
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> {{ "Saving..." if is_edit else "Creating Reminder..." }}';
+        submitBtn.disabled = true;
+      });
+
+      // Add focus effects to form fields
+      const formFields = document.querySelectorAll('input, select');
+      formFields.forEach(field => {
+        field.addEventListener('focus', function() {
+          this.parentElement.style.transform = 'translateY(-2px)';
+        });
+
+        field.addEventListener('blur', function() {
+          this.parentElement.style.transform = 'translateY(0)';
+        });
+      });
+
+      toggleFamilySelection();
+    });
+  </script>
+
+  <!-- Medication Notification System -->
+  <script src="{{ url_for('static', filename='js/medication-notifications.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Setup - MedReminder</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      padding: 2rem;
+    }
+    
+    .setup-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 3rem;
+      max-width: 800px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #333;
+      text-align: center;
+    }
+    
+    .setup-container h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #4facfe;
+    }
+    
+    .setup-container .subtitle {
+      font-size: 1.2rem;
+      margin-bottom: 3rem;
+      color: #666;
+      line-height: 1.6;
+    }
+    
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin: 3rem 0;
+    }
+    
+    .option-card {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      border-radius: 20px;
+      padding: 2.5rem;
+      color: white;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      box-shadow: 0 10px 30px rgba(79, 172, 254, 0.3);
+    }
+    
+    .option-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(79, 172, 254, 0.4);
+    }
+    
+    .option-card.create {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.3);
+    }
+    
+    .option-card.create:hover {
+      box-shadow: 0 20px 40px rgba(34, 197, 94, 0.4);
+    }
+    
+    .option-card .icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    
+    .option-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+    
+    .option-card p {
+      font-size: 1rem;
+      line-height: 1.6;
+      opacity: 0.9;
+    }
+    
+    .form-section {
+      display: none;
+      background: rgba(79, 172, 254, 0.1);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      border-radius: 15px;
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: left;
+    }
+    
+    .form-section.active {
+      display: block;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .form-section h3 {
+      color: #4facfe;
+      margin-bottom: 1.5rem;
+      font-size: 1.3rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #fff;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: #4facfe;
+      box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+      transform: translateY(-2px);
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+      margin: 0.5rem;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(79, 172, 254, 0.3);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+    }
+    
+    .btn-secondary:hover {
+      box-shadow: 0 10px 25px rgba(107, 114, 128, 0.3);
+    }
+    
+    .security-note {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #dc2626;
+      padding: 1rem;
+      border-radius: 10px;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .scanner-wrap {
+      display: none;
+      margin-top: 1rem;
+      background: rgba(79, 172, 254, 0.08);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      border-radius: 12px;
+      padding: 0.9rem;
+    }
+
+    .scanner-wrap.active {
+      display: block;
+    }
+
+    #invite-reader {
+      max-width: 340px;
+      margin: 0.8rem auto 0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    
+    .back-link {
+      position: absolute;
+      top: 2rem;
+      left: 2rem;
+      color: white;
+      text-decoration: none;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .back-link:hover {
+      color: #fbbf24;
+      transform: translateX(-5px);
+    }
+
+    /* Flash Messages */
+    .flash-messages {
+      margin-bottom: 2rem;
+    }
+
+    .flash-message {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      position: relative;
+      animation: slideDown 0.3s ease;
+    }
+
+    .flash-success {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #059669;
+    }
+
+    .flash-danger {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(220, 38, 38, 0.1) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #dc2626;
+    }
+
+    .flash-warning {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #d97706;
+    }
+
+    .flash-info {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #2563eb;
+    }
+
+    .flash-close {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0.2rem;
+      border-radius: 50%;
+      transition: all 0.3s ease;
+      margin-left: auto;
+    }
+
+    .flash-close:hover {
+      background: rgba(0, 0, 0, 0.1);
+      transform: scale(1.1);
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="/dashboard" class="back-link">
+    <i class="fas fa-arrow-left"></i>
+    Back to Dashboard
+  </a>
+
+  <div class="setup-container">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+              <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'times-circle' }}"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+              </button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <h1><i class="fas fa-users"></i> Family Setup</h1>
+    <p class="subtitle">
+      Connect with your family to share medication reminders and stay healthy together.
+      Choose how you'd like to set up your family network.
+    </p>
+
+    <div class="options-grid">
+      {% if allow_create %}
+      <button class="option-card create" onclick="showCreateForm()">
+        <div class="icon"><i class="fas fa-plus-circle"></i></div>
+        <h3>Create New Family</h3>
+        <p>Start a new family group and invite your family members to join. You'll be the family administrator.</p>
+      </button>
+      {% endif %}
+
+      <button class="option-card join" onclick="showJoinForm()">
+        <div class="icon"><i class="fas fa-link"></i></div>
+        <h3>Join Existing Family</h3>
+        <p>Join a family group using Invite Code or QR payload shared by an existing patient.</p>
+      </button>
+    </div>
+
+    <!-- Create Family Form -->
+    {% if allow_create %}
+    <div id="create-form" class="form-section">
+      <h3><i class="fas fa-plus-circle"></i> Create New Family</h3>
+      <form action="/create-family" method="POST">
+        <div class="form-group">
+          <label for="family-name">Family Name (Optional)</label>
+          <input type="text" id="family-name" name="family_name" placeholder="e.g., The Smith Family" maxlength="50">
+        </div>
+
+        <div class="form-group">
+          <label for="family-title">Family Title (Optional)</label>
+          <input type="text" id="family-title" name="family_title" placeholder="e.g., Care Circle Alpha" maxlength="64">
+        </div>
+        
+        <div class="security-note">
+          <i class="fas fa-info-circle"></i>
+          <span>You'll receive a unique Family ID that you can share with family members to invite them.</span>
+        </div>
+        
+        <button type="submit" class="btn">
+          <i class="fas fa-plus-circle"></i> Create Family
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="hideAllForms()">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </form>
+    </div>
+    {% endif %}
+
+    <!-- Join Family Form -->
+    <div id="join-form" class="form-section">
+      <h3><i class="fas fa-user-plus"></i> Join Existing Family</h3>
+      <form action="/join-family" method="POST">
+        <div class="form-group">
+          <label for="invite-code">Invite Code / QR Payload</label>
+          <input type="text" id="invite-code" name="invite_code" placeholder="MEDFAM-FAM1001 or MEDFAM-FAM1001|patient@email.com" required maxlength="120">
+        </div>
+        
+        <div class="security-note">
+          <i class="fas fa-shield-alt"></i>
+          <span>Only join families from people you trust. Family members can see your medication reminders.</span>
+        </div>
+
+        <button type="button" class="btn btn-secondary" id="scan-toggle-btn" onclick="toggleInviteScanner()">
+          <i class="fas fa-qrcode"></i> Scan QR Invite
+        </button>
+
+        <div id="scanner-wrap" class="scanner-wrap">
+          <p style="margin-bottom:0.6rem; color:#2563eb; font-weight:600;">
+            Point camera at patient invite QR. You will join automatically after scan.
+          </p>
+          <div id="invite-reader"></div>
+        </div>
+        
+        <button type="submit" class="btn">
+          <i class="fas fa-user-plus"></i> Join Family
+        </button>
+        <button type="button" class="btn btn-secondary" onclick="hideAllForms()">
+          <i class="fas fa-times"></i> Cancel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function showCreateForm() {
+      hideAllForms();
+      document.getElementById('create-form').classList.add('active');
+    }
+
+    function showJoinForm() {
+      hideAllForms();
+      document.getElementById('join-form').classList.add('active');
+    }
+
+    function hideAllForms() {
+      const create = document.getElementById('create-form');
+      const join = document.getElementById('join-form');
+      if (create) {
+        create.classList.remove('active');
+      }
+      if (join) {
+        join.classList.remove('active');
+      }
+      const scannerWrap = document.getElementById('scanner-wrap');
+      if (scannerWrap) {
+        scannerWrap.classList.remove('active');
+      }
+      if (typeof stopInviteScanner === 'function') {
+        stopInviteScanner();
+      }
+    }
+
+    // Auto-focus on form inputs when shown
+    const createForm = document.getElementById('create-form');
+    if (createForm) {
+      createForm.addEventListener('transitionend', function() {
+        if (this.classList.contains('active')) {
+          document.getElementById('family-name').focus();
+        }
+      });
+    }
+
+    document.getElementById('join-form').addEventListener('transitionend', function() {
+      if (this.classList.contains('active')) {
+        document.getElementById('invite-code').focus();
+      }
+    });
+
+    let inviteScanner = null;
+    let inviteScannerRunning = false;
+
+    function startInviteScanner() {
+      if (inviteScannerRunning || typeof Html5QrcodeScanner === 'undefined') {
+        return;
+      }
+      inviteScanner = new Html5QrcodeScanner('invite-reader', {
+        fps: 10,
+        qrbox: { width: 240, height: 240 },
+        aspectRatio: 1.0,
+      });
+      inviteScanner.render(
+        function(decodedText) {
+          document.getElementById('invite-code').value = decodedText;
+          stopInviteScanner();
+          setTimeout(() => {
+            document.querySelector('#join-form form').submit();
+          }, 200);
+        },
+        function() {}
+      );
+      inviteScannerRunning = true;
+      document.getElementById('scan-toggle-btn').innerHTML = '<i class="fas fa-stop"></i> Stop Scan';
+    }
+
+    function stopInviteScanner() {
+      if (inviteScanner && inviteScannerRunning) {
+        inviteScanner.clear().catch(() => {});
+      }
+      inviteScanner = null;
+      inviteScannerRunning = false;
+      document.getElementById('scan-toggle-btn').innerHTML = '<i class="fas fa-qrcode"></i> Scan QR Invite';
+    }
+
+    function toggleInviteScanner() {
+      const wrap = document.getElementById('scanner-wrap');
+      const shouldOpen = !wrap.classList.contains('active');
+      if (shouldOpen) {
+        wrap.classList.add('active');
+        startInviteScanner();
+      } else {
+        wrap.classList.remove('active');
+        stopInviteScanner();
+      }
+    }
+  </script>
+</body>
+</html>

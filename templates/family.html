@@ -1,0 +1,502 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Family Hub - MedReminder</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo i { color: #4facfe; }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .container {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #fff;
+    }
+
+    .page-header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 18px;
+      padding: 1.4rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #1f2937;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .identity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .identity-item {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.8rem;
+      color: #334155;
+      font-size: 0.92rem;
+    }
+
+    .identity-item strong { color: #111827; display: block; margin-bottom: 0.25rem; }
+
+    .code-box {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.4rem 0;
+    }
+
+    .code-text {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+      background: rgba(79, 172, 254, 0.15);
+      border: 1px solid rgba(79, 172, 254, 0.25);
+      border-radius: 10px;
+      padding: 0.7rem;
+      color: #1e3a8a;
+      word-break: break-all;
+      font-size: 0.9rem;
+    }
+
+    .copy-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 0.8rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .copy-btn:hover { transform: translateY(-1px); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: #334155;
+    }
+
+    .form-group input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.7rem;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.65rem 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .btn-muted {
+      background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+    }
+
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .member-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.9rem;
+    }
+
+    .member-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .member-email {
+      font-weight: 700;
+      color: #111827;
+      word-break: break-word;
+      font-size: 0.96rem;
+    }
+
+    .member-meta { color: #64748b; font-size: 0.88rem; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(79, 172, 254, 0.18);
+      color: #2563eb;
+      margin-right: 0.35rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .permissions {
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .permissions-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 0.35rem;
+      margin: 0.5rem 0;
+    }
+
+    .permissions-form label {
+      font-size: 0.82rem;
+      color: #334155;
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .linked-list {
+      list-style: none;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .linked-list li {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.7rem;
+      color: #334155;
+      font-size: 0.92rem;
+    }
+
+    .danger-zone {
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.08);
+      border-radius: 12px;
+      padding: 1rem;
+      color: #991b1b;
+      text-align: center;
+    }
+
+    .flash-messages { margin-bottom: 1rem; }
+
+    .flash-message {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 11px;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .flash-success { border-left: 4px solid #22c55e; color: #059669; }
+    .flash-danger { border-left: 4px solid #ef4444; color: #dc2626; }
+    .flash-warning { border-left: 4px solid #f59e0b; color: #d97706; }
+    .flash-info { border-left: 4px solid #3b82f6; color: #2563eb; }
+
+    .flash-close {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      margin-left: auto;
+      opacity: 0.75;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      .page-header h1 { font-size: 1.8rem; }
+      .nav-links a { font-size: 0.85rem; padding: 0.45rem 0.6rem; }
+      .permissions-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body class="logged-in">
+  <nav>
+    <div class="logo"><i class="fas fa-pills"></i> MedReminder</div>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      {% if role != 'family' %}
+      <a href="{{ url_for('add_reminder') }}"><i class="fas fa-plus-circle"></i> Add Reminder</a>
+      {% endif %}
+      <a href="{{ url_for('logout_web') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+              <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'times-circle' }}"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="page-header">
+      <h1><i class="fas fa-users"></i> Family Hub</h1>
+      <p>Manage your care circle, invite members, and keep family monitoring organized.</p>
+      <div class="role-chip"><i class="fas fa-user-tag"></i> {{ role|capitalize }} account</div>
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fas fa-id-card"></i> Family Identity</div>
+      <div class="identity-grid">
+        <div class="identity-item"><strong>Family ID</strong>{{ family_id }}</div>
+        <div class="identity-item"><strong>Family Name</strong>{{ family.name }}</div>
+        <div class="identity-item"><strong>Family Title</strong>{{ family_title }}</div>
+        <div class="identity-item"><strong>Admin</strong>{{ family.admin }}</div>
+      </div>
+
+      <div class="code-box">
+        <div class="code-text" id="invite-code">{{ invite_code }}</div>
+        <button type="button" class="copy-btn" onclick="copyText('invite-code', this)"><i class="fas fa-copy"></i></button>
+      </div>
+      <div class="code-box">
+        <div class="code-text" id="invite-payload">{{ invite_payload }}</div>
+        <button type="button" class="copy-btn" onclick="copyText('invite-payload', this)"><i class="fas fa-copy"></i></button>
+      </div>
+
+      {% if can_edit_family %}
+      <form method="POST" action="{{ url_for('update_family_title_web') }}" style="margin-top:0.9rem;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="family_title">Update Family Title</label>
+            <input type="text" id="family_title" name="family_title" value="{{ family_title }}" maxlength="64" required>
+          </div>
+        </div>
+        <button class="btn" type="submit"><i class="fas fa-pen"></i> Save Title</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="section-title"><i class="fas fa-user-group"></i> Members & Permissions</div>
+      {% if family_members %}
+      <div class="members-grid">
+        {% for member in family_members %}
+        <div class="member-card">
+          <div class="member-head">
+            <div>
+              <div class="member-email">{{ member.email }}</div>
+              <div class="member-meta">Age: {{ member.age }} • Joined: {{ member.joined_at or '-' }}</div>
+            </div>
+            <span class="tag">{{ member.role }}</span>
+          </div>
+
+          <div class="permissions">
+            <span class="tag">Location: {{ 'Yes' if member.permissions.view_location else 'No' }}</span>
+            <span class="tag">Events: {{ 'Yes' if member.permissions.view_events else 'No' }}</span>
+            <span class="tag">Alerts: {{ 'Yes' if member.permissions.receive_alerts else 'No' }}</span>
+            <span class="tag">Geofence: {{ 'Yes' if member.permissions.manage_geofence else 'No' }}</span>
+          </div>
+
+          {% if can_edit_family and member.email != user.email %}
+          <form method="POST" action="{{ url_for('update_family_member_permissions_web') }}">
+            <input type="hidden" name="member_email" value="{{ member.email }}">
+            <div class="permissions-form">
+              <label><input type="checkbox" name="view_location" {% if member.permissions.view_location %}checked{% endif %}> View location</label>
+              <label><input type="checkbox" name="view_events" {% if member.permissions.view_events %}checked{% endif %}> View events</label>
+              <label><input type="checkbox" name="receive_alerts" {% if member.permissions.receive_alerts %}checked{% endif %}> Receive alerts</label>
+              <label><input type="checkbox" name="manage_geofence" {% if member.permissions.manage_geofence %}checked{% endif %}> Manage geofence</label>
+            </div>
+            <button class="btn btn-muted" type="submit"><i class="fas fa-sliders"></i> Update Permissions</button>
+          </form>
+
+          <form method="POST" action="{{ url_for('remove_family_member_web') }}" style="margin-top:0.5rem;" onsubmit="return confirm('Remove this member from family?');">
+            <input type="hidden" name="member_email" value="{{ member.email }}">
+            <button class="btn btn-danger" type="submit"><i class="fas fa-user-minus"></i> Remove Member</button>
+          </form>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color:#64748b;">No members found in this family.</p>
+      {% endif %}
+    </div>
+
+    {% if can_edit_family %}
+    <div class="card">
+      <div class="section-title"><i class="fas fa-user-plus"></i> Add Family Member</div>
+      <form method="POST" action="{{ url_for('add_family_member') }}">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="member_email">Member Email</label>
+            <input type="email" id="member_email" name="member_email" placeholder="family.member@gmail.com" required>
+          </div>
+        </div>
+        <button class="btn" type="submit"><i class="fas fa-user-plus"></i> Add Member</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if role == 'family' %}
+    <div class="card">
+      <div class="section-title"><i class="fas fa-heart-pulse"></i> Linked Patients</div>
+      {% if linked_patients %}
+      <ul class="linked-list">
+        {% for patient_email in linked_patients %}
+        <li>{{ patient_email }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p style="color:#64748b;">No linked patients in this family yet.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="card danger-zone">
+      <h3 style="margin-bottom:0.6rem;"><i class="fas fa-sign-out-alt"></i> Leave Family</h3>
+      <p style="margin-bottom:0.8rem;">You can leave this family and join/create another one later.</p>
+      <a class="btn btn-danger" href="{{ url_for('exit_family') }}" onclick="return confirm('Are you sure you want to leave this family?');">
+        <i class="fas fa-sign-out-alt"></i> Leave Family
+      </a>
+    </div>
+  </div>
+
+  <script>
+    function copyText(elementId, button) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check"></i>';
+        setTimeout(() => {
+          button.innerHTML = old;
+        }, 1200);
+      });
+    }
+  </script>
+</body>
+</html>

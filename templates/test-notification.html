@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Notification - MedReminder</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    
+    .test-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 3rem;
+      max-width: 600px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #333;
+      text-align: center;
+    }
+    
+    .test-container h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      color: #4facfe;
+    }
+    
+    .test-container p {
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      color: #666;
+      line-height: 1.6;
+    }
+    
+    .test-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0.5rem;
+    }
+    
+    .test-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .current-time, .email-status {
+      background: rgba(79, 172, 254, 0.1);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1rem 0;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #4facfe;
+    }
+
+    .email-status.ready {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: rgba(34, 197, 94, 0.3);
+      color: #059669;
+    }
+
+    .email-status.error {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+      color: #dc2626;
+    }
+    
+    .instructions {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      text-align: left;
+    }
+    
+    .instructions h3 {
+      color: #059669;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .instructions ol {
+      color: #666;
+      padding-left: 1.5rem;
+    }
+    
+    .instructions li {
+      margin-bottom: 0.5rem;
+      line-height: 1.5;
+    }
+
+    /* Email Testing Section */
+    .email-test-section, .popup-test-section {
+      background: rgba(79, 172, 254, 0.1);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      border-radius: 15px;
+      padding: 2rem;
+      margin: 2rem 0;
+      text-align: left;
+    }
+
+    /* Email Template Selection */
+    .email-template-selection {
+      margin-bottom: 2rem;
+    }
+
+    .email-template-selection label {
+      display: block;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .template-select {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: #fff;
+      color: #333;
+      cursor: pointer;
+    }
+
+    .template-select:focus {
+      outline: none;
+      border-color: #4facfe;
+      box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .template-select option {
+      padding: 0.5rem;
+      font-size: 1rem;
+    }
+
+    .email-test-section h3, .popup-test-section h3 {
+      color: #4facfe;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: center;
+      justify-content: center;
+    }
+
+    .email-test-section p {
+      text-align: center;
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+
+    .family-selection {
+      margin-bottom: 2rem;
+    }
+
+    .family-selection label {
+      display: block;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .family-checkboxes {
+      display: grid;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .family-checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      cursor: pointer;
+      padding: 0.8rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(79, 172, 254, 0.2);
+    }
+
+    .family-checkbox-item:hover {
+      background: rgba(79, 172, 254, 0.1);
+      transform: translateX(5px);
+    }
+
+    .family-checkbox-item input[type="checkbox"] {
+      display: none;
+    }
+
+    .checkbox-custom {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #4facfe;
+      border-radius: 4px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .family-checkbox-item input[type="checkbox"]:checked + .checkbox-custom {
+      background: #4facfe;
+      border-color: #4facfe;
+    }
+
+    .family-checkbox-item input[type="checkbox"]:checked + .checkbox-custom::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .member-email {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .email-test-buttons, .popup-test-section {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .email-btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .email-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+    }
+
+    .email-btn-all {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    }
+
+    .email-btn-all:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.4);
+    }
+
+    .test-result {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .test-result.success {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #059669;
+    }
+
+    .test-result.error {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body class="logged-in">
+  <div class="test-container">
+    <h1><i class="fas fa-vial"></i> Test Notification System</h1>
+    <p>Use this page to test the medication notification popup and sound system.</p>
+    
+    <div class="current-time">
+      <i class="fas fa-clock"></i>
+      Current Time: <span id="current-time"></span>
+    </div>
+
+    <div class="email-status" id="email-status">
+      <i class="fas fa-envelope"></i>
+      Email System: <span id="email-status-text">Checking...</span>
+    </div>
+    
+    <div class="instructions">
+      <h3><i class="fas fa-info-circle"></i> Testing Guide:</h3>
+      <ol>
+        <li><strong>Email Testing:</strong> Select family members and send test emails with response buttons</li>
+        <li><strong>Popup Testing:</strong> Test in-browser notifications and sound alerts</li>
+        <li><strong>Live Testing:</strong> Create a reminder for 1-2 minutes from now and wait for real notifications</li>
+        <li><strong>Response Testing:</strong> Click email buttons to test the response system</li>
+      </ol>
+    </div>
+
+    <!-- Email Testing Section -->
+    <div class="email-test-section">
+      <h3><i class="fas fa-envelope"></i> Email Notification Testing</h3>
+      <p>Test email notifications with your family members</p>
+
+      <div class="email-template-selection">
+        <label for="email-template-type">
+          <i class="fas fa-palette"></i>
+          Email Template Type:
+        </label>
+        <select id="email-template-type" class="template-select">
+          <option value="normal">📧 Normal Reminder - Standard medication reminder</option>
+          <option value="warning_snooze">⚠️ Warning: Multiple Snoozes - User snoozed 3+ times</option>
+          <option value="warning_rejected">⚠️ Warning: Dose Rejected - User rejected taking medication</option>
+          <option value="warning_dismissed">⚠️ Warning: Reminder Dismissed - User dismissed reminder</option>
+          <option value="critical_no_response">🚨 Critical: No Response - No response for 5+ minutes</option>
+          <option value="critical_emergency">🚨 Critical: Emergency Alert - Urgent family notification</option>
+          <option value="followup_missed">📋 Follow-up: Missed Dose - Checking on missed medication</option>
+          <option value="success_taken">✅ Success: Dose Taken - Confirmation email</option>
+        </select>
+      </div>
+
+      <div class="family-selection">
+        <label for="test-family-members">
+          <i class="fas fa-users"></i>
+          Select Family Members:
+        </label>
+        <div class="family-checkboxes" id="family-checkboxes">
+          <!-- Family members will be loaded here -->
+        </div>
+      </div>
+
+      <div class="email-test-buttons">
+        <button class="test-btn email-btn" onclick="testGmailConnection()">
+          <i class="fas fa-link"></i>
+          Test Gmail Connection
+        </button>
+
+        <button class="test-btn email-btn" onclick="testEmailSelected()">
+          <i class="fas fa-envelope"></i>
+          Send Test Email to Selected
+        </button>
+
+        <button class="test-btn email-btn-all" onclick="testEmailAll()">
+          <i class="fas fa-paper-plane"></i>
+          Send to All Family Members
+        </button>
+      </div>
+    </div>
+
+    <!-- Popup Testing Section -->
+    <div class="popup-test-section">
+      <h3><i class="fas fa-bell"></i> Popup Notification Testing</h3>
+
+      <button class="test-btn" onclick="testNotification()">
+        <i class="fas fa-bell"></i>
+        Test Notification Popup
+      </button>
+
+      <button class="test-btn" onclick="testSound()">
+        <i class="fas fa-volume-up"></i>
+        Test Sound Only
+      </button>
+    </div>
+    
+    <a href="{{ url_for('dashboard') }}" class="test-btn" style="text-decoration: none;">
+      <i class="fas fa-arrow-left"></i>
+      Back to Dashboard
+    </a>
+  </div>
+
+  <script>
+    // Update current time every second
+    function updateTime() {
+      const now = new Date();
+      const timeString = now.toTimeString().slice(0, 8); // HH:MM:SS
+      document.getElementById('current-time').textContent = timeString;
+    }
+
+    setInterval(updateTime, 1000);
+    updateTime(); // Initial call
+
+    // Load family members on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      loadFamilyMembers();
+      checkEmailStatus();
+    });
+
+    // Check email system status
+    async function checkEmailStatus() {
+      try {
+        const response = await fetch('/api/email-status');
+        const statusElement = document.getElementById('email-status');
+        const statusText = document.getElementById('email-status-text');
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data.configured) {
+            statusElement.className = 'email-status ready';
+            statusText.textContent = `Ready (${data.provider})`;
+          } else {
+            statusElement.className = 'email-status error';
+            statusText.textContent = 'Not Configured';
+          }
+        } else {
+          statusElement.className = 'email-status error';
+          statusText.textContent = 'Error Checking Status';
+        }
+      } catch (error) {
+        console.error('Error checking email status:', error);
+        const statusElement = document.getElementById('email-status');
+        const statusText = document.getElementById('email-status-text');
+        statusElement.className = 'email-status error';
+        statusText.textContent = 'Connection Error';
+      }
+    }
+
+    // Load family members for email testing
+    async function loadFamilyMembers() {
+      try {
+        const response = await fetch('/api/family-members');
+        if (response.ok) {
+          const data = await response.json();
+          const familyCheckboxes = document.getElementById('family-checkboxes');
+
+          console.log('Family members data:', data); // Debug log
+
+          if (data.family_members && data.family_members.length > 0) {
+            familyCheckboxes.innerHTML = '';
+
+            // Add header with family info
+            const headerDiv = document.createElement('div');
+            headerDiv.style.cssText = 'text-align: center; margin-bottom: 1rem; color: #4facfe; font-weight: 600;';
+            headerDiv.innerHTML = `📧 Found ${data.total_members} family member(s) in family ID: ${data.family_id}`;
+            familyCheckboxes.appendChild(headerDiv);
+
+            data.family_members.forEach(member => {
+              const checkboxItem = document.createElement('label');
+              checkboxItem.className = 'family-checkbox-item';
+              checkboxItem.innerHTML = `
+                <input type="checkbox" value="${member}" class="family-member-checkbox">
+                <span class="checkbox-custom"></span>
+                <span class="member-email">${member}</span>
+              `;
+              familyCheckboxes.appendChild(checkboxItem);
+            });
+          } else {
+            familyCheckboxes.innerHTML = `
+              <div style="text-align: center; color: #666; padding: 2rem;">
+                <i class="fas fa-users" style="font-size: 2rem; margin-bottom: 1rem; color: #cbd5e1;"></i>
+                <p><strong>No family members found</strong></p>
+                <p>Family ID: ${data.family_id || 'Not set'}</p>
+                <p>Add family members to your account first, then refresh this page.</p>
+              </div>
+            `;
+          }
+        } else {
+          const errorData = await response.json();
+          document.getElementById('family-checkboxes').innerHTML = `
+            <p style="text-align: center; color: #dc2626;">
+              Error loading family members: ${errorData.error || 'Unknown error'}
+            </p>
+          `;
+        }
+      } catch (error) {
+        console.error('Error loading family members:', error);
+        document.getElementById('family-checkboxes').innerHTML = `
+          <p style="text-align: center; color: #dc2626;">
+            Connection error. Please check your internet connection and try again.
+          </p>
+        `;
+      }
+    }
+
+    // Test Gmail OAuth connection
+    async function testGmailConnection() {
+      try {
+        showTestResult('Testing Gmail OAuth connection...', 'success');
+
+        const response = await fetch('/api/test-gmail-oauth', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          }
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          showTestResult(`✅ Gmail OAuth connected successfully! (${result.email})`, 'success');
+        } else {
+          showTestResult(`❌ Gmail OAuth connection failed: ${result.message || result.error}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error testing Gmail OAuth:', error);
+        showTestResult('❌ Error testing Gmail OAuth connection. Check console for details.', 'error');
+      }
+    }
+
+    // Test email to selected family members
+    async function testEmailSelected() {
+      const selectedMembers = getSelectedFamilyMembers();
+
+      if (selectedMembers.length === 0) {
+        showTestResult('Please select at least one family member.', 'error');
+        return;
+      }
+
+      await sendTestEmails(selectedMembers);
+    }
+
+    // Test email to all family members
+    async function testEmailAll() {
+      const allCheckboxes = document.querySelectorAll('.family-member-checkbox');
+      const allMembers = Array.from(allCheckboxes).map(cb => cb.value);
+
+      if (allMembers.length === 0) {
+        showTestResult('No family members available to send emails to.', 'error');
+        return;
+      }
+
+      await sendTestEmails(allMembers);
+    }
+
+    // Get selected family members
+    function getSelectedFamilyMembers() {
+      const checkboxes = document.querySelectorAll('.family-member-checkbox:checked');
+      return Array.from(checkboxes).map(cb => cb.value);
+    }
+
+    // Send test emails
+    async function sendTestEmails(recipients) {
+      try {
+        const templateType = document.getElementById('email-template-type').value;
+        const templateName = document.getElementById('email-template-type').selectedOptions[0].text;
+
+        showTestResult(`Sending ${templateName} emails...`, 'success');
+
+        const response = await fetch('/api/test-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            recipients: recipients,
+            test_type: 'manual_test',
+            template_type: templateType
+          })
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          showTestResult(`✅ ${templateName} emails sent successfully to ${recipients.length} recipient(s)! Check your email inbox (and spam folder).`, 'success');
+
+          // Show additional info
+          setTimeout(() => {
+            showTestResult(`📧 Template: ${templateName}\n📧 Recipients: ${recipients.join(', ')}`, 'success');
+          }, 2000);
+        } else {
+          showTestResult(`❌ Failed to send test emails: ${result.error}`, 'error');
+        }
+      } catch (error) {
+        console.error('Error sending test emails:', error);
+        showTestResult('❌ Error sending test emails. Check console for details.', 'error');
+      }
+    }
+
+    // Show test result message
+    function showTestResult(message, type) {
+      // Remove existing result
+      const existingResult = document.querySelector('.test-result');
+      if (existingResult) {
+        existingResult.remove();
+      }
+
+      // Create new result
+      const resultDiv = document.createElement('div');
+      resultDiv.className = `test-result ${type}`;
+      resultDiv.textContent = message;
+
+      // Add to email test section
+      const emailSection = document.querySelector('.email-test-section');
+      emailSection.appendChild(resultDiv);
+
+      // Auto-remove after 5 seconds
+      setTimeout(() => {
+        resultDiv.remove();
+      }, 5000);
+    }
+
+    // Test notification function
+    function testNotification() {
+      if (window.medicationNotifier) {
+        // Simulate a test reminder
+        const testReminders = [{
+          med_name: "Test Medication",
+          dose: "1 pill",
+          time: new Date().toTimeString().slice(0, 5),
+          for_user: "test@example.com"
+        }];
+
+        window.medicationNotifier.showNotification(testReminders);
+        window.medicationNotifier.playBeepSound();
+      } else {
+        alert('Notification system not loaded yet. Please refresh the page.');
+      }
+    }
+
+    // Test sound function
+    function testSound() {
+      if (window.medicationNotifier) {
+        window.medicationNotifier.playBeepSound();
+      } else {
+        alert('Notification system not loaded yet. Please refresh the page.');
+      }
+    }
+  </script>
+
+  <!-- Medication Notification System -->
+  <script src="{{ url_for('static', filename='js/medication-notifications.js') }}"></script>
+</body>
+</html>

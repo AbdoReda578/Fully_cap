@@ -1,0 +1,45 @@
+# Sensitive credentials and tokens
+credentials.json
+credentials(calander).json
+credentials*.json
+token.json
+*.token.json
+oauth*.json
+email_config.local.py
+accounts.md
+.env
+.env.*
+!.env.example
+
+# Local app runtime data
+alerts.json
+email_responses.json
+families.json
+locations.json
+reminder_actions.json
+users.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+pyvenv.cfg
+.venv/
+venv/
+env/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Flutter/Dart generated
+med_reminder_flutter/.dart_tool/
+med_reminder_flutter/.flutter-plugins
+med_reminder_flutter/.flutter-plugins-dependencies
+med_reminder_flutter/.packages
+med_reminder_flutter/build/
+med_reminder_flutter/ios/Flutter/ephemeral/
+med_reminder_flutter/macos/Flutter/ephemeral/

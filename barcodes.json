@@ -1,0 +1,144 @@
+{
+  "barcodes": [
+    {
+      "barcode": "1234567890",
+      "med_name": "Paracetamol",
+      "dose": "1 pill",
+      "time": "08:00",
+      "description": "Pain reliever and fever reducer"
+    },
+    {
+      "barcode": "9876543210",
+      "med_name": "Ibuprofen",
+      "dose": "2 pills",
+      "time": "12:00",
+      "description": "Anti-inflammatory pain reliever"
+    },
+    {
+      "barcode": "1111222233",
+      "med_name": "Aspirin",
+      "dose": "1 tablet",
+      "time": "09:00",
+      "description": "Blood thinner and pain reliever"
+    },
+    {
+      "barcode": "4444555566",
+      "med_name": "Amoxicillin",
+      "dose": "500mg",
+      "time": "08:00",
+      "description": "Antibiotic for bacterial infections"
+    },
+    {
+      "barcode": "7777888899",
+      "med_name": "Metformin",
+      "dose": "850mg",
+      "time": "07:30",
+      "description": "Diabetes medication"
+    },
+    {
+      "barcode": "1010101010",
+      "med_name": "Lisinopril",
+      "dose": "10mg",
+      "time": "06:00",
+      "description": "Blood pressure medication"
+    },
+    {
+      "barcode": "2020202020",
+      "med_name": "Atorvastatin",
+      "dose": "20mg",
+      "time": "21:00",
+      "description": "Cholesterol medication"
+    },
+    {
+      "barcode": "3030303030",
+      "med_name": "Omeprazole",
+      "dose": "20mg",
+      "time": "07:00",
+      "description": "Acid reflux medication"
+    },
+    {
+      "barcode": "4040404040",
+      "med_name": "Levothyroxine",
+      "dose": "50mcg",
+      "time": "06:30",
+      "description": "Thyroid hormone replacement"
+    },
+    {
+      "barcode": "5050505050",
+      "med_name": "Amlodipine",
+      "dose": "5mg",
+      "time": "08:30",
+      "description": "Calcium channel blocker for blood pressure"
+    },
+    {
+      "barcode": "6060606060",
+      "med_name": "Sertraline",
+      "dose": "50mg",
+      "time": "09:30",
+      "description": "Antidepressant medication"
+    },
+    {
+      "barcode": "7070707070",
+      "med_name": "Warfarin",
+      "dose": "5mg",
+      "time": "18:00",
+      "description": "Blood thinner"
+    },
+    {
+      "barcode": "8080808080",
+      "med_name": "Insulin",
+      "dose": "10 units",
+      "time": "07:00",
+      "description": "Diabetes insulin injection"
+    },
+    {
+      "barcode": "9090909090",
+      "med_name": "Prednisone",
+      "dose": "10mg",
+      "time": "08:00",
+      "description": "Corticosteroid anti-inflammatory"
+    },
+    {
+      "barcode": "1122334455",
+      "med_name": "Hydrochlorothiazide",
+      "dose": "25mg",
+      "time": "07:30",
+      "description": "Diuretic for blood pressure"
+    },
+    {
+      "barcode": "5566778899",
+      "med_name": "Gabapentin",
+      "dose": "300mg",
+      "time": "20:00",
+      "description": "Nerve pain medication"
+    },
+    {
+      "barcode": "1357924680",
+      "med_name": "Losartan",
+      "dose": "50mg",
+      "time": "08:00",
+      "description": "ARB blood pressure medication"
+    },
+    {
+      "barcode": "2468135790",
+      "med_name": "Clopidogrel",
+      "dose": "75mg",
+      "time": "09:00",
+      "description": "Antiplatelet medication"
+    },
+    {
+      "barcode": "1928374650",
+      "med_name": "Furosemide",
+      "dose": "40mg",
+      "time": "08:00",
+      "description": "Loop diuretic"
+    },
+    {
+      "barcode": "5647382910",
+      "med_name": "Pantoprazole",
+      "dose": "40mg",
+      "time": "07:00",
+      "description": "Proton pump inhibitor"
+    }
+  ]
+}

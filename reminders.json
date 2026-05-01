@@ -1,0 +1,69 @@
+[
+  {
+    "id": "rem-1001-a",
+    "user_email": "patient.owner@gmail.com",
+    "med_name": "Metformin",
+    "dose": "500mg",
+    "time": "08:00",
+    "notification_type": "family_single",
+    "selected_family_members": [
+      "family.guardian@gmail.com"
+    ],
+    "single_family_member": "family.guardian@gmail.com",
+    "family_member_email": "family.guardian@gmail.com",
+    "email_notifications": true,
+    "calendar_sync": false,
+    "created_at": "2026-02-16T02:52:46.379253",
+    "updated_at": "2026-02-17T01:12:46.379253"
+  },
+  {
+    "id": "rem-1001-b",
+    "user_email": "patient.owner@gmail.com",
+    "med_name": "Vitamin D",
+    "dose": "1000 IU",
+    "time": "20:30",
+    "notification_type": "self",
+    "selected_family_members": [],
+    "single_family_member": "",
+    "family_member_email": "",
+    "email_notifications": false,
+    "calendar_sync": false,
+    "created_at": "2026-02-16T04:32:46.379253",
+    "updated_at": "2026-02-16T04:32:46.379253"
+  },
+  {
+    "id": "rem-1001-c",
+    "user_email": "patient.parent@gmail.com",
+    "med_name": "Aspirin",
+    "dose": "81mg",
+    "time": "09:15",
+    "notification_type": "family_all",
+    "selected_family_members": [
+      "patient.owner@gmail.com",
+      "family.guardian@gmail.com"
+    ],
+    "single_family_member": "",
+    "family_member_email": "",
+    "email_notifications": true,
+    "calendar_sync": false,
+    "created_at": "2026-02-16T06:12:46.379253",
+    "updated_at": "2026-02-17T00:32:46.379253"
+  },
+  {
+    "id": "rem-2002-a",
+    "user_email": "patient.solo@gmail.com",
+    "med_name": "Lisinopril",
+    "dose": "10mg",
+    "time": "07:45",
+    "notification_type": "family_single",
+    "selected_family_members": [
+      "family.solo@gmail.com"
+    ],
+    "single_family_member": "family.solo@gmail.com",
+    "family_member_email": "family.solo@gmail.com",
+    "email_notifications": true,
+    "calendar_sync": false,
+    "created_at": "2026-02-16T07:52:46.379253",
+    "updated_at": "2026-02-17T01:52:46.379253"
+  }
+]

@@ -1,0 +1,671 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - MedReminder</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  {% if is_family and family_dashboard %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  {% endif %}
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    nav {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo i { color: #4facfe; }
+
+    .nav-links {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .nav-links a {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .container {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #fff;
+    }
+
+    .dashboard-header h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    .dashboard-header p { font-size: 1.05rem; opacity: 0.92; }
+
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      margin-top: 0.8rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 15px;
+      padding: 1.2rem;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card i {
+      font-size: 2rem;
+      margin-bottom: 0.8rem;
+      color: #4facfe;
+    }
+
+    .stat-card h3 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-card p { color: #666; font-weight: 500; }
+
+    .section {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 1.4rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      margin-bottom: 1rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      color: #333;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .section-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cta-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      padding: 0.8rem 1.2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+      cursor: pointer;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(102, 126, 234, 0.35);
+    }
+
+    .reminder-grid,
+    .event-grid,
+    .alert-grid {
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .reminder-card,
+    .event-card,
+    .alert-card {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      border-radius: 13px;
+      padding: 1rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .reminder-header,
+    .event-header,
+    .alert-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.6rem;
+      align-items: flex-start;
+      margin-bottom: 0.6rem;
+    }
+
+    .medication-name,
+    .event-title,
+    .alert-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(79, 172, 254, 0.18);
+      color: #2563eb;
+      font-weight: 600;
+    }
+
+    .reminder-details,
+    .event-meta,
+    .alert-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.5rem;
+      color: #64748b;
+      font-size: 0.92rem;
+    }
+
+    .delete-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .delete-btn:hover { transform: translateY(-1px); }
+
+    .edit-btn {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      padding: 0.5rem 0.9rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .edit-btn:hover { transform: translateY(-1px); }
+
+    .reminder-actions {
+      display: inline-flex;
+      gap: 0.45rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .selector-form {
+      display: flex;
+      gap: 0.7rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .selector-form select {
+      min-width: 260px;
+      max-width: 100%;
+      padding: 0.75rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .status-item {
+      background: rgba(79, 172, 254, 0.08);
+      border: 1px solid rgba(79, 172, 254, 0.2);
+      border-radius: 10px;
+      padding: 0.7rem;
+      color: #334155;
+      font-size: 0.92rem;
+    }
+
+    #care-map {
+      width: 100%;
+      height: 260px;
+      border-radius: 12px;
+      border: 1px solid #dbeafe;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .stats-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .mini-card {
+      background: rgba(255,255,255,0.8);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.8rem;
+      color: #334155;
+    }
+
+    .mini-card strong {
+      font-size: 1.1rem;
+      color: #111827;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: #64748b;
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .flash-messages { margin-bottom: 1rem; }
+
+    .flash-message {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.9rem 1.2rem;
+      border-radius: 11px;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .flash-success { border-left: 4px solid #22c55e; color: #059669; }
+    .flash-danger { border-left: 4px solid #ef4444; color: #dc2626; }
+    .flash-warning { border-left: 4px solid #f59e0b; color: #d97706; }
+    .flash-info { border-left: 4px solid #3b82f6; color: #2563eb; }
+
+    .flash-close {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      margin-left: auto;
+      opacity: 0.75;
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 1rem; }
+      .dashboard-header h1 { font-size: 1.7rem; }
+      .nav-links { gap: 0.4rem; }
+      .nav-links a { font-size: 0.85rem; padding: 0.45rem 0.6rem; }
+      .selector-form select { min-width: 100%; }
+      #care-map { height: 220px; }
+    }
+  </style>
+</head>
+<body class="logged-in">
+  <nav>
+    <div class="logo">
+      <i class="fas fa-pills"></i>
+      MedReminder
+    </div>
+    <div class="nav-links">
+      <a href="{{ url_for('dashboard') }}"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+      {% if not is_family %}
+      <a href="{{ url_for('add_reminder') }}"><i class="fas fa-plus-circle"></i> Add Reminder</a>
+      {% endif %}
+      <a href="{{ url_for('family') }}"><i class="fas fa-users"></i> Family Hub</a>
+      {% if not is_family %}
+      <a href="{{ url_for('test_notification') }}"><i class="fas fa-vial"></i> Test</a>
+      {% endif %}
+      <a href="{{ url_for('logout_web') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}">
+              <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' if category == 'warning' else 'times-circle' }}"></i>
+              <span>{{ message }}</span>
+              <button class="flash-close" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="dashboard-header">
+      {% if is_family %}
+      <h1><i class="fas fa-heart-pulse"></i> Family Monitoring Dashboard</h1>
+      <p>Track patient status, activity, alerts, and history in one place.</p>
+      <div class="role-chip"><i class="fas fa-user-shield"></i> Family Member View</div>
+      {% else %}
+      <h1><i class="fas fa-tachometer-alt"></i> Welcome Back!</h1>
+      <p>Manage your medication reminders and stay healthy.</p>
+      <div class="role-chip"><i class="fas fa-user"></i> Patient View</div>
+      {% endif %}
+    </div>
+
+    <div class="stats-grid">
+      {% if is_family %}
+      <div class="stat-card">
+        <i class="fas fa-user-group"></i>
+        <h3>{{ linked_patients|length }}</h3>
+        <p>Linked Patients</p>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-bell"></i>
+        <h3>{{ care_alerts|length }}</h3>
+        <p>Unread Alerts</p>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-circle-info"></i>
+        <h3>{{ selected_patient if selected_patient else '-' }}</h3>
+        <p>Active Patient</p>
+      </div>
+      {% else %}
+      <div class="stat-card">
+        <i class="fas fa-pills"></i>
+        <h3>{{ reminders|length }}</h3>
+        <p>Active Reminders</p>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-users"></i>
+        <h3>{{ family_members_emails|length + 1 }}</h3>
+        <p>Family Members</p>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-calendar-check"></i>
+        <h3>{{ reminders|selectattr('user_email', 'equalto', user.email)|list|length }}</h3>
+        <p>Your Reminders</p>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if not is_family %}
+    <div class="section">
+      <div class="section-header">
+        <h2><i class="fas fa-bell"></i> Your Medication Reminders</h2>
+        <a href="{{ url_for('add_reminder') }}" class="cta-btn"><i class="fas fa-plus"></i> Add New Reminder</a>
+      </div>
+
+      {% if reminders %}
+      <div class="reminder-grid">
+        {% for reminder in reminders %}
+        <div class="reminder-card">
+          <div class="reminder-header">
+            <div class="medication-name"><i class="fas fa-pills"></i> {{ reminder.med_name }}</div>
+            <div class="reminder-actions">
+              <a class="edit-btn" href="{{ url_for('edit_reminder', reminder_id=reminder.id) }}"><i class="fas fa-pen"></i> Edit</a>
+              <form action="{{ url_for('delete_reminder') }}" method="POST" style="display:inline;">
+                <input type="hidden" name="reminder_id" value="{{ reminder.id }}">
+                <button type="submit" class="delete-btn"><i class="fas fa-trash"></i> Delete</button>
+              </form>
+            </div>
+          </div>
+          <div class="reminder-details">
+            <div><strong>Dose:</strong> {{ reminder.dose }}</div>
+            <div><strong>Time:</strong> {{ reminder.time }}</div>
+            <div><strong>Type:</strong> {{ reminder.notification_type or 'self' }}</div>
+            <div><strong>Email:</strong> {{ 'Enabled' if reminder.email_notifications else 'Disabled' }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-pills"></i>
+        <h3>No Reminders Yet</h3>
+        <p>Start by adding your first medication reminder.</p>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+
+    <div class="section">
+      <div class="section-header">
+        <h2><i class="fas fa-link"></i> Family Monitoring</h2>
+      </div>
+
+      {% if linked_patients %}
+      <form method="GET" action="{{ url_for('dashboard') }}" class="selector-form">
+        <label for="patient"><strong>Patient</strong></label>
+        <select name="patient" id="patient">
+          {% for p in linked_patients %}
+          <option value="{{ p }}" {% if p == selected_patient %}selected{% endif %}>{{ p }}</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="cta-btn"><i class="fas fa-rotate"></i> Refresh</button>
+      </form>
+
+      {% if family_dashboard %}
+      {% set can_view_location = family_dashboard.permissions.view_location if family_dashboard.permissions else true %}
+      {% set can_view_events = family_dashboard.permissions.view_events if family_dashboard.permissions else true %}
+
+      <div class="status-grid">
+        <div class="status-item"><strong>Status:</strong> {{ 'Online' if family_dashboard.is_online else 'Offline' }}</div>
+        <div class="status-item"><strong>Last Update:</strong> {{ family_dashboard.last_update_at or '-' }}</div>
+        <div class="status-item"><strong>Last Seen:</strong> {{ family_dashboard.last_seen_at or '-' }}</div>
+        <div class="status-item"><strong>Family:</strong> {{ family.title if family else '-' }}</div>
+      </div>
+
+      {% if can_view_location %}
+      <div id="care-map"></div>
+      {% else %}
+      <div class="empty-state" style="padding:1rem 0;">
+        <i class="fas fa-lock"></i>
+        <p>Location visibility is disabled by patient permissions.</p>
+      </div>
+      {% endif %}
+
+      <div class="stats-mini-grid">
+        <div class="mini-card"><strong>{{ family_dashboard.stats.taken_today if family_dashboard.stats else 0 }}</strong>Taken Today</div>
+        <div class="mini-card"><strong>{{ family_dashboard.stats.taken_week if family_dashboard.stats else 0 }}</strong>Taken This Week</div>
+        <div class="mini-card"><strong>{{ family_dashboard.stats.alerts_today if family_dashboard.stats else 0 }}</strong>Alerts Today</div>
+        <div class="mini-card"><strong>{{ family_dashboard.stats.alerts_week if family_dashboard.stats else 0 }}</strong>Alerts This Week</div>
+        <div class="mini-card"><strong>{{ family_dashboard.stats.time_outside_safe_zone_minutes if family_dashboard.stats else 0 }} min</strong>Outside Safe Zone</div>
+        <div class="mini-card"><strong>{{ family_dashboard.stats.last_movement_at if family_dashboard.stats else '-' }}</strong>Last Movement</div>
+      </div>
+
+      <div class="section-header" style="margin-top:0.4rem; margin-bottom:0.7rem;">
+        <h2><i class="fas fa-timeline"></i> Recent Events</h2>
+      </div>
+      {% if can_view_events and family_dashboard.recent_events %}
+      <div class="event-grid">
+        {% for event in family_dashboard.recent_events[:10] %}
+        <div class="event-card">
+          <div class="event-header">
+            <div class="event-title"><i class="fas fa-circle-info"></i> {{ event.title }}</div>
+            <span class="tag">{{ event.severity or 'info' }}</span>
+          </div>
+          <p style="color:#475569; margin-bottom:0.45rem;">{{ event.message }}</p>
+          <div class="event-meta">
+            <div><strong>Type:</strong> {{ event.type }}</div>
+            <div><strong>Time:</strong> {{ event.timestamp }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% elif not can_view_events %}
+      <div class="empty-state" style="padding:1rem 0;">
+        <i class="fas fa-lock"></i>
+        <p>Event visibility is disabled by patient permissions.</p>
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:1rem 0;">
+        <i class="fas fa-clock"></i>
+        <p>No recent events for this patient.</p>
+      </div>
+      {% endif %}
+      {% endif %}
+
+      {% else %}
+      <div class="empty-state">
+        <i class="fas fa-link-slash"></i>
+        <h3>No Linked Patients</h3>
+        <p>Use Family Hub to join a patient care circle with invite code.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <h2><i class="fas fa-bell"></i> Important Alerts</h2>
+      </div>
+      {% if care_alerts %}
+      <div class="alert-grid">
+        {% for alert in care_alerts %}
+        <div class="alert-card">
+          <div class="alert-header">
+            <div class="alert-title"><i class="fas fa-triangle-exclamation"></i> {{ alert.title }}</div>
+            <span class="tag">{{ alert.type }}</span>
+          </div>
+          <p style="color:#475569; margin-bottom:0.45rem;">{{ alert.message }}</p>
+          <div class="alert-meta">
+            <div><strong>Created:</strong> {{ alert.created_at }}</div>
+            <div><strong>By:</strong> {{ alert.created_by or '-' }}</div>
+          </div>
+          <form method="POST" action="{{ url_for('mark_alert_read_web', alert_id=alert.id) }}" style="margin-top:0.55rem;">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <button type="submit" class="cta-btn" style="padding:0.45rem 0.8rem; font-size:0.85rem;">
+              <i class="fas fa-check"></i> Mark as Read
+            </button>
+          </form>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:1rem 0;">
+        <i class="fas fa-circle-check"></i>
+        <p>No unread alerts right now.</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if is_family and family_dashboard and family_dashboard.permissions and family_dashboard.permissions.view_location and family_dashboard.path %}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    (function() {
+      const points = {{ family_dashboard.path|tojson }};
+      if (!points || !points.length) {
+        return;
+      }
+
+      const last = points[points.length - 1];
+      const map = L.map('care-map').setView([last.lat, last.lng], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      const latlngs = points.map((p) => [p.lat, p.lng]);
+      L.polyline(latlngs, { color: '#4facfe', weight: 4 }).addTo(map);
+      L.marker([last.lat, last.lng]).addTo(map).bindPopup('Latest location');
+
+      if (latlngs.length > 1) {
+        map.fitBounds(latlngs, { padding: [18, 18] });
+      }
+    })();
+  </script>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/medication-notifications.js') }}"></script>
+</body>
+</html>

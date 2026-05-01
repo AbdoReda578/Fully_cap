@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Response - MedReminder</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    
+    .response-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 3rem;
+      max-width: 600px;
+      width: 90%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #333;
+      text-align: center;
+    }
+    
+    .status-icon {
+      font-size: 4rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .status-success .status-icon {
+      color: #22c55e;
+    }
+    
+    .status-error .status-icon {
+      color: #ef4444;
+    }
+    
+    .status-info .status-icon {
+      color: #3b82f6;
+    }
+    
+    .response-container h1 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #333;
+    }
+    
+    .response-container p {
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      color: #666;
+      line-height: 1.6;
+    }
+    
+    .reminder-details {
+      background: rgba(79, 172, 254, 0.1);
+      border: 1px solid rgba(79, 172, 254, 0.3);
+      border-radius: 15px;
+      padding: 1.5rem;
+      margin: 2rem 0;
+      text-align: left;
+    }
+    
+    .reminder-details h3 {
+      color: #4facfe;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+    }
+    
+    .detail-item {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .detail-label {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 0.3rem;
+    }
+    
+    .detail-value {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .action-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.5rem;
+      border-radius: 25px;
+      font-weight: 600;
+      margin: 1rem 0;
+    }
+    
+    .action-accept {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+    }
+    
+    .action-snooze {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: white;
+    }
+    
+    .action-reject {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+    }
+    
+    .back-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      text-decoration: none;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+    }
+    
+    .back-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+    
+    .additional-info {
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 1.5rem 0;
+      font-size: 0.95rem;
+      color: #059669;
+    }
+    
+    .warning-info {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #dc2626;
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .response-container {
+        padding: 2rem;
+        margin: 1rem;
+      }
+      
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="response-container status-{{ status }}">
+    {% if status == 'success' %}
+      <div class="status-icon">
+        <i class="fas fa-check-circle"></i>
+      </div>
+      <h1>Response Recorded!</h1>
+    {% elif status == 'error' %}
+      <div class="status-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <h1>Error</h1>
+    {% else %}
+      <div class="status-icon">
+        <i class="fas fa-info-circle"></i>
+      </div>
+      <h1>Information</h1>
+    {% endif %}
+    
+    <p>{{ message }}</p>
+    
+    {% if action %}
+      <div class="action-badge action-{{ action }}">
+        {% if action == 'accept' %}
+          <i class="fas fa-check"></i> Medication Taken
+        {% elif action == 'snooze' %}
+          <i class="fas fa-clock"></i> Snoozed for 5 minutes
+        {% elif action == 'reject' %}
+          <i class="fas fa-times"></i> Reminder Skipped
+        {% endif %}
+      </div>
+    {% endif %}
+    
+    {% if reminder %}
+      <div class="reminder-details">
+        <h3>
+          <i class="fas fa-pills"></i>
+          Reminder Details
+        </h3>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <div class="detail-label">Medication</div>
+            <div class="detail-value">{{ reminder.get('reminder', {}).get('med_name', 'N/A') }}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Dose</div>
+            <div class="detail-value">{{ reminder.get('reminder', {}).get('dose', 'N/A') }}</div>
+          </div>
+          <div class="detail-item">
+            <div class="detail-label">Time</div>
+            <div class="detail-value">{{ reminder.get('reminder', {}).get('time', 'N/A') }}</div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+    
+    {% if action == 'accept' %}
+      <div class="additional-info">
+        <i class="fas fa-thumbs-up"></i>
+        Great job staying on top of your medication schedule! Your health is important.
+      </div>
+    {% elif action == 'snooze' %}
+      <div class="additional-info warning-info">
+        <i class="fas fa-clock"></i>
+        Remember to take your medication in 5 minutes. Don't forget!
+      </div>
+    {% elif action == 'reject' %}
+      <div class="additional-info warning-info">
+        <i class="fas fa-exclamation-triangle"></i>
+        Please ensure you take your medication when appropriate. Your health depends on it.
+      </div>
+    {% endif %}
+    
+    <a href="http://localhost:3006/dashboard" class="back-btn">
+      <i class="fas fa-home"></i>
+      Go to Dashboard
+    </a>
+  </div>
+</body>
+</html>
